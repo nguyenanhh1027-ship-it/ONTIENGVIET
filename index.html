@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn tập Tiếng Việt Lớp 5 - Cuối Kì I (Bản Đầy Đủ)</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #fdfcf0; margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { width: 100%; max-width: 800px; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin: 20px; border-top: 6px solid #8e44ad; }
+        h1 { text-align: center; color: #8e44ad; font-size: 24px; margin-bottom: 5px; }
+        p.subtitle { text-align: center; color: #7f8c8d; margin-bottom: 25px; font-style: italic; }
+        
+        .progress-container { width: 100%; background-color: #ecf0f1; height: 12px; border-radius: 10px; margin-bottom: 25px; overflow: hidden; }
+        .progress-bar { height: 100%; background-color: #9b59b6; width: 0%; transition: width 0.4s ease; border-radius: 10px; }
+        
+        /* Khung bài đọc */
+        .reading-text { background-color: #f4ecf7; padding: 20px; border-radius: 8px; border-left: 5px solid #8e44ad; margin-bottom: 20px; font-size: 16px; line-height: 1.6; color: #2c3e50; text-align: justify; max-height: 300px; overflow-y: auto; box-shadow: inset 0 0 10px rgba(0,0,0,0.05); }
+        .reading-title { font-weight: bold; color: #8e44ad; margin-bottom: 10px; display: block; text-transform: uppercase; border-bottom: 1px dashed #ccc; padding-bottom: 5px; }
+        
+        .question-box { display: none; animation: slideIn 0.3s; }
+        .question-box.active { display: block; }
+        .question-text { font-size: 19px; font-weight: 600; color: #2c3e50; margin-bottom: 20px; line-height: 1.5; }
+        
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .option-label { padding: 14px 18px; background: #fff; border: 2px solid #d7bde2; border-radius: 10px; cursor: pointer; transition: all 0.2s; position: relative; display: flex; align-items: center; }
+        .option-label:hover { border-color: #8e44ad; background-color: #f5eef8; }
+        .option-label input { margin-right: 15px; width: 20px; height: 20px; accent-color: #8e44ad; }
+        .option-label span { font-size: 16px; color: #34495e; }
+        
+        input[type="radio"]:checked + span { font-weight: bold; color: #6c3483; }
+        .option-label:has(input:checked) { border-color: #8e44ad; background-color: #f5eef8; }
+        
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 30px; }
+        button { padding: 12px 28px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; transition: 0.3s; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .btn-next { background-color: #8e44ad; color: white; }
+        .btn-next:hover { background-color: #71368a; transform: translateY(-2px); }
+        .btn-prev { background-color: #95a5a6; color: white; }
+        .btn-prev:hover { background-color: #7f8c8d; }
+        .btn-submit { background-color: #27ae60; color: white; }
+        .btn-submit:hover { background-color: #2ecc71; }
+
+        .result-screen, .start-screen { text-align: center; }
+        .score-display { font-size: 4em; font-weight: 800; color: #8e44ad; margin: 20px 0; text-shadow: 2px 2px 0px #eee; }
+        input[type="text"] { padding: 15px; width: 80%; font-size: 18px; border: 2px solid #ddd; border-radius: 8px; margin-bottom: 20px; outline: none; }
+        input[type="text"]:focus { border-color: #8e44ad; }
+
+        .review-mode .question-box { display: block; border-bottom: 1px dashed #bdc3c7; padding-bottom: 25px; margin-bottom: 25px; }
+        .review-mode .correct-answer { background-color: #d4edda !important; border-color: #28a745 !important; }
+        .review-mode .wrong-answer { background-color: #f8d7da !important; border-color: #dc3545 !important; }
+        .hidden { display: none !important; }
+        
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="start-screen" class="start-screen">
+        <h1>ÔN TẬP TIẾNG VIỆT LỚP 5</h1>
+        <p class="subtitle">Đầy đủ 4 bài đọc hiểu & Kiến thức Tiếng Việt</p>
+        <p>Mời em nhập họ tên để bắt đầu:</p>
+        <input type="text" id="student-name" placeholder="Ví dụ: Trần Gia Hân - 5A">
+        <br>
+        <button class="btn-next" onclick="startQuiz()">BẮT ĐẦU LÀM BÀI</button>
+    </div>
+
+    <div id="quiz-area" class="hidden">
+        <div class="progress-container"><div class="progress-bar" id="progress"></div></div>
+        <div id="question-container"></div>
+        
+        <div class="nav-buttons">
+            <button class="btn-prev" id="btn-prev" onclick="changeQuestion(-1)">Câu trước</button>
+            <button class="btn-next" id="btn-next" onclick="changeQuestion(1)">Câu sau</button>
+            <button class="btn-submit hidden" id="btn-submit" onclick="finishQuiz()">NỘP BÀI</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="hidden result-screen">
+        <h2>Kết quả của: <span id="final-name" style="color:#8e44ad;"></span></h2>
+        <div class="score-display"><span id="score">0</span>/<span id="total-q"></span></div>
+        <p id="message" style="font-size: 18px; font-weight: 500;"></p>
+        <div style="margin-top: 30px;">
+            <button class="btn-submit" onclick="reviewQuiz()">Xem đáp án chi tiết</button>
+            <button class="btn-prev" onclick="location.reload()">Làm lại</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- PHẦN NỘI DUNG BÀI ĐỌC (ĐÃ BỔ SUNG ĐẦY ĐỦ) ---
+    const passage1 = `
+    <span class="reading-title">BÀI ĐỌC 1: BẦU TRỜI NGOÀI CỬA SỔ</span>
+    Đó là khung cửa sổ có bầu trời bên ngoài thật đẹp. Bầu trời ngoài cửa sổ ấy, lúc thì như một bức tranh nhiều màu sắc, lúc thì như một trang sách hay. Bầu trời bên ngoài cửa sổ, Hà chỉ nhìn sắc mây thôi cũng có thể đoán biết mưa hay nắng, dông bão hay yên lành. Có những hôm trời trong, Hà thấy bầu trời như một mặt hồ xanh thăm thẳm, sâu hun hút. Có lúc, bầu trời lại như một tấm thảm nhung lộng lẫy, có những đám mây ngũ sắc lướt qua. Hà yêu bầu trời ngoài cửa sổ, yêu cả những đổi thay bất ngờ của nó.
+    `;
+
+    const passage2 = `
+    <span class="reading-title">BÀI ĐỌC 2: LỜI KHUYÊN CỦA CỤ RÙA</span>
+    Ngày xưa, ở vùng đất Thăng Long, có một cụ rùa sống ở hồ. Đôi mắt cụ rùa sáng, ánh lên vẻ thông minh và đầy uy nghi. Mỗi lần cụ nổi lên mặt nước, dáng đi khoan thai, chậm rãi, toát lên sự vững vàng, điềm tĩnh và đáng kính trọng. Cụ rùa nổi bật ở trí tuệ và tấm lòng nhân hậu.
+    <br><br>
+    Khi Lê Lợi đánh giặc Minh, cụ xuất hiện đưa thanh gươm thần giúp nghĩa quân phục quốc. Sau khi đất nước bình yên, cụ rùa lại lên khỏi mặt nước. Cụ khuyên vua Lê Thái Tổ: "Việc đánh giặc đã xong, xin nhà vua giữ gìn đất nước bằng cách chăm lo dân chúng, coi trọng nhân tài và duy trì nền hòa bình lâu dài."
+    `;
+
+    const passage3 = `
+    <span class="reading-title">BÀI ĐỌC 3: NGƯỜI BẠN CỦA CÂY</span>
+    Trong một khu vườn nhỏ của trường tiểu học Hoa Mai, có một cậu bé tên Nam rất yêu thích việc chăm sóc cây cối. Mỗi sáng đến trường, Nam đều dành ra mười phút để tưới nước cho những chậu hoa và bón phân cho các loại cây. Các bạn trong lớp thường gọi đùa Nam là "người bạn của cây".
+    <br><br>
+    Sau hai tháng chăm chỉ làm việc, khu vườn của lớp Nam đã thay đổi hoàn toàn. Những luống rau xanh mơn mởn, các chậu hoa đua nhau khoe sắc. Điều đặc biệt nhất là Nam đã hướng dẫn các bạn cách tận dụng vỏ trứng, vỏ chuối để làm phân bón tự nhiên. Cuối năm học, khu vườn của lớp Nam đã đạt giải nhất cuộc thi. Nhưng với Nam, phần thưởng lớn nhất chính là niềm vui khi thấy các bạn trong trường cũng bắt đầu yêu thích và học cách chăm sóc cây cối.
+    `;
+
+    const passage4 = `
+    <span class="reading-title">BÀI ĐỌC 4: ANH HÙNG THỰC SỰ</span>
+    Ngày xưa, có một ông lão sắp mất. Ông gọi ba người con vào và nói: “Ta có một viên kim cương của tổ tiên. Ta sẽ trao cho người xứng đáng nhất.” Ba người con ra đi và đúng hẹn thì trở về. Người con cả mang một nửa tài sản chia cho người nghèo. Người con thứ hai cứu một bé gái sắp chết đuối.
+    <br><br>
+    Ông lão vui sướng, rồi quay sang người con thứ ba: “Còn con, con mang được về gì nào?” Người con thứ ba đáp: “Cha ạ, con thấy San-chô, kẻ thù truyền kiếp của nhà ta, nằm ngủ say bên bờ vực. Con đã nhẹ nhàng xốc anh ta ra khỏi chỗ đó. San-chô tỉnh dậy, nhìn con đăm đăm. Rồi sau đó chúng con khoác tay nhau cùng về. Con đã hiểu mỗi người xung quanh ta đều có thể là bạn, dù trước đó họ là kẻ thù.”
+    <br><br>
+    Ông lão cầm viên kim cương đặt vào tay người con thứ ba và nói: “Con mới chính là người anh hùng thực sự, con trai ạ!”
+    `;
+
+    const questions = [
+        // --- ĐỀ 1: BẦU TRỜI ---
+        { context: passage1, q: "Câu 1: Bầu trời ngoài cửa sổ được tác giả ví với những hình ảnh nào?", a: ["Mặt hồ xanh thăm thẳm và bức tranh đẹp.", "Bức tranh nhiều màu sắc và trang sách hay.", "Tấm thảm nhung lộng lẫy và đám mây ngũ sắc.", "Sắc mây và mặt hồ xanh thăm thẳm."], c: 1 },
+        { context: passage1, q: "Câu 2: Điều gì giúp Hà có thể đoán biết được thời tiết?", a: ["Nhìn độ sâu của bầu trời.", "Nhìn hình dạng của đám mây.", "Nhìn sắc mây.", "Nhìn hướng gió."], c: 2 },
+        { context: passage1, q: "Câu 3: Tác giả sử dụng biện pháp nghệ thuật nào là chủ yếu để miêu tả bầu trời?", a: ["Nhân hóa", "So sánh", "Điệp ngữ", "Kết từ"], c: 1 },
+        { context: passage1, q: "Câu 4: Nội dung chính của đoạn văn là gì?", a: ["Kể về những sự vật xuất hiện trên bầu trời.", "Miêu tả vẻ đẹp và sự thay đổi của bầu trời qua con mắt của Hà.", "Giải thích nguyên nhân của các hiện tượng thời tiết.", "Khuyên mọi người nên quan sát bầu trời."], c: 1 },
+
+        // --- ĐỀ 2: CỤ RÙA ---
+        { context: passage2, q: "Câu 5: Theo đoạn văn, Cụ Rùa nổi bật nhờ những phẩm chất gì?", a: ["Già dặn, nhanh nhẹn và thông minh.", "Uy nghi, nhân hậu và vững vàng.", "Trí tuệ và tấm lòng nhân hậu.", "Khoan thai, chậm rãi và đáng kính trọng."], c: 2 },
+        { context: passage2, q: "Câu 6: Khi giúp Lê Lợi đánh giặc Minh, Cụ Rùa đã làm gì?", a: ["Đưa cho Lê Lợi thanh gươm thần.", "Giúp Lê Lợi làm cầu vượt sông.", "Cung cấp lương thực cho nghĩa quân.", "Dùng phép thuật đánh lui quân Minh."], c: 0 },
+        { context: passage2, q: "Câu 7: Sau khi đất nước bình yên, Cụ Rùa đã khuyên vua Lê Thái Tổ điều gì?", a: ["Tích trữ lương thực và rèn luyện binh sĩ.", "Trừng phạt những kẻ phản bội.", "Chăm lo dân chúng, coi trọng nhân tài và duy trì nền hòa bình.", "Xây dựng thêm nhiều đền đài."], c: 2 },
+        { context: passage2, q: "Câu 8: Câu chuyện về Cụ Rùa và thanh gươm thần muốn khẳng định điều gì?", a: ["Sức mạnh của trí tuệ và lòng nhân hậu.", "Vai trò quan trọng của vua Lê Thái Tổ.", "Sự linh thiêng của hồ nước.", "Tính cần thiết của chiến tranh."], c: 0 },
+
+        // --- ĐỀ 3: NGƯỜI BẠN CỦA CÂY ---
+        { context: passage3, q: "Câu 9: Các bạn trong lớp gọi đùa Nam là gì?", a: ["Cậu bé chăm chỉ.", "Người bạn của cây.", "Nhà nông tí hon.", "Chuyên gia làm vườn."], c: 1 },
+        { context: passage3, q: "Câu 10: Khu vườn của lớp Nam đã thay đổi như thế nào sau hai tháng chăm sóc?", a: ["Trở thành nơi vui chơi giải trí của học sinh.", "Chỉ còn lại các luống rau xanh mơn mởn.", "Những luống rau xanh mơn mởn và các chậu hoa đua nhau khoe sắc.", "Trở nên rộng rãi và sạch sẽ hơn."], c: 2 },
+        { context: passage3, q: "Câu 11: Với Nam, phần thưởng lớn nhất mà cậu nhận được là gì?", a: ["Giải nhất cuộc thi 'Khu vườn xanh'.", "Sự yêu quý của các bạn.", "Niềm vui khi thấy các bạn cũng yêu thích chăm sóc cây cối.", "Khu vườn trở nên đẹp hơn."], c: 2 },
+        { context: passage3, q: "Câu 12: Bài học chính mà câu chuyện muốn gửi gắm là gì?", a: ["Sự chăm chỉ sẽ mang lại thành công và phần thưởng vật chất.", "Yêu thiên nhiên, biết chia sẻ và lan tỏa những hành động đẹp.", "Cần phải biết cách tận dụng rác thải hữu cơ.", "Mọi người nên tham gia các cuộc thi của trường."], c: 1 },
+
+        // --- ĐỀ 4: ANH HÙNG THỰC SỰ ---
+        { context: passage4, q: "Câu 13: Ông lão đã giao cho ba người con nhiệm vụ gì trước khi mất?", a: ["Tìm kiếm một viên kim cương quý hiếm.", "Đi làm việc thiện và trở về đúng hẹn.", "Chứng minh lòng dũng cảm của bản thân.", "Đi xa và mang về những câu chuyện thú vị."], c: 1 },
+        { context: passage4, q: "Câu 14: Hành động của người con thứ ba khi gặp San-chô là gì?", a: ["Mặc kệ San-chô vì đó là kẻ thù.", "Lặng lẽ lấy tài sản của San-chô.", "Gọi người đến bắt giữ San-chô.", "Nhẹ nhàng xốc San-chô ra khỏi bờ vực."], c: 3 },
+        { context: passage4, q: "Câu 15: Vì sao ông lão lại trao viên kim cương cho người con thứ ba?", a: ["Vì anh đã làm được việc kỳ công nhất.", "Vì anh đã cứu được kẻ thù của mình.", "Vì anh đã mang về nhiều tài sản nhất.", "Vì anh đã đi được quãng đường xa nhất."], c: 1 },
+        { context: passage4, q: "Câu 16: Bài học sâu sắc nhất mà câu chuyện muốn truyền đạt là gì?", a: ["Tài sản chỉ nên dành cho người xứng đáng.", "Anh hùng là người dám đối đầu với kẻ thù.", "Lòng vị tha, biết đối xử nhân hậu với cả kẻ thù.", "Mọi người nên giúp đỡ nhau trong lúc khó khăn."], c: 2 },
+
+        // --- PHẦN 2: KIẾN THỨC TIẾNG VIỆT ---
+        // TỪ ĐIỂN
+        { q: "Câu 17: Thứ tự đúng để tra từ điển từ 'thông minh':<br>(1) Đọc nghĩa. (2) Tìm tiếng 'thông'. (3) Tìm mục T. (4) Chọn từ điển.", a: ["4 – 3 – 2 – 1", "3 – 4 – 1 – 2", "4 – 2 – 3 – 1", "3 – 2 – 4 – 1"], c: 0 },
+        { q: "Câu 18: Sau khi tìm được mục từ và tiếng, bước tiếp theo trong quy trình tra từ điển là gì?", a: ["Sắp xếp từ theo bảng chữ cái.", "Đọc nghĩa của từ.", "Đóng từ điển lại.", "Tìm từ khác."], c: 1 },
+        { q: "Câu 19: Trong bước tra từ điển, việc đọc ví dụ đi kèm có mục đích gì?", a: ["Giúp từ điển dày hơn.", "Giúp hiểu rõ nghĩa và cách dùng của từ trong câu.", "Giúp tìm ra từ đồng nghĩa.", "Giúp xác định từ loại."], c: 1 },
+        
+        // ĐẠI TỪ
+        { q: "Câu 20: Trong câu 'Lan là một cô bé chăm ngoan. Cô ấy luôn giúp đỡ bạn bè.', đại từ thay thế là:", a: ["cô bé", "cô ấy", "bạn bè", "chăm ngoan"], c: 1 },
+        { q: "Câu 21: Đại từ trong câu nào dưới đây được dùng để xưng hô?", a: ["Cánh đồng lúa mùa này tốt thật.", "Hoa làm thế là không đúng đâu.", "Bài toán ấy rất khó giải.", "Họ đang đi đâu vậy?"], c: 3 },
+        { q: "Câu 22: Từ nào sau đây có thể dùng để thay thế cho cụm danh từ 'vị lãnh tụ vĩ đại của dân tộc'?", a: ["chúng tôi", "anh ấy", "Người", "bạn"], c: 2 },
+        { q: "Câu 23: Trong các từ sau, từ nào là đại từ dùng để chỉ người nghe?", a: ["họ", "hắn", "bạn", "ta"], c: 2 },
+        { q: "Câu 24: (Bài tập viết lại câu) Chọn câu viết lại đúng nhất cho câu: 'Cô giáo lớp tôi rất hiền. Cô giáo lớp tôi thường xuyên quan tâm đến học sinh.'", a: ["Cô giáo lớp tôi rất hiền. Cô giáo ấy thường xuyên quan tâm đến học sinh.", "Cô giáo lớp tôi rất hiền. Người thường xuyên quan tâm đến học sinh.", "Cô giáo lớp tôi rất hiền. Tôi thường xuyên quan tâm đến học sinh.", "Cô giáo lớp tôi rất hiền. Bạn ấy thường xuyên quan tâm đến học sinh."], c: 0 },
+        { q: "Câu 25: (Tự luận chuyển đổi) Xác định đại từ thay thế trong đoạn: 'Nam là học sinh giỏi nhất lớp. Cậu ấy luôn đạt điểm cao trong các bài kiểm tra.'", a: ["Đại từ 'Cậu ấy' thay thế cho danh từ 'Nam'.", "Đại từ 'Nam' thay thế cho 'Cậu ấy'.", "Đại từ 'luôn' thay thế cho 'Nam'.", "Không có đại từ nào."], c: 0 },
+
+        // DẤU GẠCH NGANG
+        { q: "Câu 26: Dấu gạch ngang trong câu nào dưới đây có tác dụng đánh dấu bộ phận giải thích, chú thích?", a: ["Mẹ bảo: - Con phải ăn hết phần cơm này.", "Nam - cậu bé nhỏ tuổi nhất lớp - đã đạt giải nhất.", "Mình tên là Bác - bra.", "Mẹ liệt kê các thứ cần mua: – Gạo – Muối – Nước mắm."], c: 1 },
+        { q: "Câu 27: Nếu bỏ bộ phận nằm giữa hai dấu gạch ngang trong câu: 'Món phở - món ăn truyền thống của Việt Nam - rất được du khách yêu thích.', ý nghĩa cơ bản của câu có bị thay đổi không?", a: ["Thay đổi vì thiếu thông tin quan trọng.", "Không thay đổi vì đó chỉ là thông tin giải thích thêm.", "Thay đổi vì câu văn bị rút ngắn.", "Thay đổi vì thiếu chủ ngữ."], c: 1 },
+        { q: "Câu 28: Em hãy chọn vị trí thích hợp để điền dấu gạch ngang vào câu: 'Bác Hồ vị cha già kính yêu của dân tộc đã cống hiến cả đời mình cho đất nước.'", a: ["Bác Hồ – vị cha già kính yêu của dân tộc – đã cống hiến cả đời mình cho đất nước.", "Bác Hồ vị cha già – kính yêu của dân tộc đã cống hiến cả đời mình cho đất nước.", "Bác Hồ vị cha già kính yêu của dân tộc – đã cống hiến cả đời mình cho đất nước.", "Bác Hồ vị cha già kính yêu của dân tộc đã cống hiến – cả đời mình cho đất nước."], c: 0 },
+        
+        // KẾT TỪ
+        { q: "Câu 29: Kết từ trong câu nào dưới đây biểu thị quan hệ tương phản?", a: ["Vì em cố gắng, nên em đã đạt kết quả tốt.", "Tuy nhà nghèo nhưng Lan vẫn chăm chỉ học tập.", "Nếu trời không mưa thì chúng tôi sẽ đi chơi.", "Mẹ dặn tôi phải học giỏi và chăm ngoan."], c: 1 },
+        { q: "Câu 30: Chọn kết từ thích hợp: '.......... Nam mải chơi, .......... cậu ấy đã bị điểm kém.'", a: ["Mặc dù...nhưng", "Vì...nên", "Nếu...thì", "Chẳng những...mà còn"], c: 1 },
+        { q: "Câu 31: Cặp quan hệ từ 'Chẳng những...mà còn' biểu thị mối quan hệ gì?", a: ["Quan hệ tương phản.", "Quan hệ tăng tiến.", "Quan hệ nguyên nhân – kết quả.", "Quan hệ điều kiện – kết quả."], c: 1 },
+
+        // ĐIỆP TỪ / ĐIỆP NGỮ
+        { q: "Câu 32: Biện pháp điệp ngữ có trong câu thơ nào dưới đây?", a: ["Trăng nằm im trên cành cây.", "Mẹ là suối nguồn yêu thương.", "Đẹp vô cùng Tổ quốc ta ơi!", "Em yêu mẹ, em yêu cha, em yêu cả gia đình."], c: 3 },
+        { q: "Câu 33: Xác định điệp từ trong đoạn thơ: 'Dù ai xoay hướng đổi nền mặc ai / Dù ai nói ngả nói nghiêng...'", a: ["xoay hướng", "nói ngả", "Dù ai", "nghiêng"], c: 2 },
+        { q: "Câu 34: Tác dụng của điệp ngữ 'Dù ai' trong câu trên là gì?", a: ["Tạo nhịp điệu dồn dập, thể hiện sự khẩn trương.", "Nhấn mạnh sự kiên định, vững vàng của con người dù hoàn cảnh thay đổi.", "Làm cho câu thơ dài ra.", "Miêu tả hành động của nhân vật."], c: 1 }
+    ];
+
+    let currentIdx = 0;
+
+    function startQuiz() {
+        const name = document.getElementById('student-name').value;
+        if (!name.trim()) return alert("Vui lòng nhập tên để làm bài!");
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-area').classList.remove('hidden');
+        document.getElementById('final-name').innerText = name;
+        document.getElementById('total-q').innerText = questions.length;
+        renderQuestions();
+        showQuestion(0);
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('question-container');
+        container.innerHTML = questions.map((q, idx) => `
+            <div class="question-box" id="q-box-${idx}">
+                ${q.context ? `<div class="reading-text">${q.context}</div>` : ''}
+                <div class="question-text">${q.q}</div>
+                <div class="options">
+                    ${q.a.map((opt, i) => `
+                        <label class="option-label">
+                            <input type="radio" name="q${idx}" value="${i}">
+                            <span>${opt}</span>
+                        </label>
+                    `).join('')}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function showQuestion(idx) {
+        document.querySelectorAll('.question-box').forEach(box => box.classList.remove('active'));
+        document.getElementById(`q-box-${idx}`).classList.add('active');
+        
+        const percent = ((idx + 1) / questions.length) * 100;
+        document.getElementById('progress').style.width = `${percent}%`;
+
+        document.getElementById('btn-prev').style.visibility = idx === 0 ? 'hidden' : 'visible';
+        
+        if (idx === questions.length - 1) {
+            document.getElementById('btn-next').classList.add('hidden');
+            document.getElementById('btn-submit').classList.remove('hidden');
+        } else {
+            document.getElementById('btn-next').classList.remove('hidden');
+            document.getElementById('btn-submit').classList.add('hidden');
+        }
+        currentIdx = idx;
+    }
+
+    function changeQuestion(step) {
+        showQuestion(currentIdx + step);
+    }
+
+    function finishQuiz() {
+        let notAnswered = 0;
+        questions.forEach((q, i) => {
+            if (!document.querySelector(`input[name="q${i}"]:checked`)) notAnswered++;
+        });
+
+        if (notAnswered > 0) {
+            if (!confirm(`Còn ${notAnswered} câu chưa làm. Nộp bài luôn chứ?`)) return;
+        }
+
+        let score = 0;
+        questions.forEach((q, i) => {
+            const selected = document.querySelector(`input[name="q${i}"]:checked`);
+            if (selected && parseInt(selected.value) === q.c) score++;
+        });
+
+        document.getElementById('quiz-area').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        document.getElementById('score').innerText = score;
+        
+        const msg = document.getElementById('message');
+        if (score === questions.length) {
+            msg.innerText = "Tuyệt đối! Em rất giỏi Tiếng Việt.";
+            msg.style.color = "#8e44ad";
+        } else if (score >= questions.length * 0.8) {
+            msg.innerText = "Rất tốt! Em nắm vững kiến thức.";
+            msg.style.color = "#27ae60";
+        } else {
+            msg.innerText = "Cần ôn tập thêm phần Từ ngữ và Ngữ pháp nhé.";
+            msg.style.color = "#c0392b";
+        }
+    }
+
+    function reviewQuiz() {
+        document.getElementById('result-screen').classList.add('hidden');
+        document.getElementById('quiz-area').classList.remove('hidden');
+        document.getElementById('quiz-area').classList.add('review-mode');
+        
+        document.querySelector('.nav-buttons').style.display = 'none';
+        document.querySelector('.progress-container').style.display = 'none';
+        
+        document.querySelectorAll('.question-box').forEach((box, idx) => {
+            box.classList.add('active');
+            const inputs = box.querySelectorAll('input');
+            const userAns = document.querySelector(`input[name="q${idx}"]:checked`);
+            const correctAns = questions[idx].c;
+
+            inputs.forEach((input, i) => {
+                input.disabled = true;
+                const label = input.parentElement;
+                if (i === correctAns) {
+                    label.classList.add('correct-answer');
+                    label.innerHTML += " ✅";
+                }
+                if (userAns && parseInt(userAns.value) === i && i !== correctAns) {
+                    label.classList.add('wrong-answer');
+                    label.innerHTML += " ❌";
+                }
+            });
+        });
+        window.scrollTo(0, 0);
+    }
+</script>
+
+</body>
+</html>
